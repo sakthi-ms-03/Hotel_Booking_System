@@ -1,0 +1,32 @@
+.layout {
+    display: flex;
+    min-height: 100vh;
+    background-color: #f1f5f9;
+  }
+  
+  /* Sidebar */
+  .sidebar {
+    width: 240px;
+    background-color: #020617;
+    color: #fff;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+  }
+  
+  /* Main wrapper */
+  .main {
+    margin-left: 240px;
+    display: flex;
+    flex-direction: column;
+    width: calc(100% - 240px);
+  }
+  
+  /* Content */
+  .content {
+    padding: 20px;
+    flex: 1;
+    overflow-y: auto;
+  }
+  

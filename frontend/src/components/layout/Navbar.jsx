@@ -5,31 +5,23 @@ import { FaGlobe, FaBars, FaUserCircle } from "react-icons/fa";
 import { AuthContext } from "../../context/AuthContext";
 import SearchBar from "../search/SearchBar";
 import Modal from "../common/Modal";
-import LoginModal from "../auth/LoginModal";
-import RegisterModal from "../auth/RegisterModal";
+import LoginModal from "../../pages/auth/LoginModal";
+import RegisterModal from "../../pages/auth/RegisterModal";
 
 const Navbar = () => {
   const { user, logout } = useContext(AuthContext);
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [authType, setAuthType] = useState(null);
+  const [authType, setAuthType] = useState(null); // "login" | "register" | null
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
 
   const hideSearchBar = location.pathname === "/my-bookings";
-
   const isSearchPage =
     location.pathname === "/search" ||
     location.pathname.startsWith("/hotels");
-
-  /* URL → MODAL */
-  useEffect(() => {
-    if (location.pathname === "/login") setAuthType("login");
-    else if (location.pathname === "/register") setAuthType("register");
-    else setAuthType(null);
-  }, [location.pathname]);
 
   /* SCROLL */
   useEffect(() => {
@@ -59,10 +51,7 @@ const Navbar = () => {
     <>
       <nav className="fixed w-full z-50 bg-gray-100 transition-all">
         <div className="max-w-7xl mx-auto px-4">
-
-          {/* TOP BAR */}
           <div className="h-16 flex items-center justify-between">
-
             {/* LOGO */}
             <Link
               to="/"
@@ -71,10 +60,8 @@ const Navbar = () => {
               Logo
             </Link>
 
-            {/* CENTER AREA */}
+            {/* CENTER */}
             <div className="flex-1 flex justify-center">
-
-              {/* MENU */}
               {!scrolled && !isSearchPage && (
                 <div className="hidden md:flex items-center space-x-10">
                   {[
@@ -95,7 +82,7 @@ const Navbar = () => {
                         hover:text-black`
                       }
                     >
-                      <span className="text-3xl transition-transform duration-300 group-hover:scale-125">
+                      <span className="text-3xl group-hover:scale-125">
                         {icon}
                       </span>
                       {label}
@@ -104,22 +91,19 @@ const Navbar = () => {
                 </div>
               )}
 
-{(scrolled || isSearchPage) && !hideSearchBar && (
-  <div className="hidden md:block w-full max-w-xl">
-    <SearchBar compact />
-  </div>
-)}
-
+              {(scrolled || isSearchPage) && !hideSearchBar && (
+                <div className="hidden md:block w-full max-w-xl">
+                  <SearchBar compact />
+                </div>
+              )}
             </div>
 
             {/* RIGHT */}
             <div className="flex items-center gap-3">
-
-              {/* BECOME HOST (ONLY IF NOT HOST) */}
               {(!user || user.role === "user") && (
                 <button
-                  onClick={() => navigate("/register")}
-                  className="hidden md:block text-sm font-medium hover:bg-gray-100 px-3 py-2 rounded-full"
+                  onClick={() => setAuthType("register")}
+                  className="hidden md:block text-sm font-medium px-3 py-2 rounded-full hover:bg-gray-100"
                 >
                   Become a host
                 </button>
@@ -133,24 +117,30 @@ const Navbar = () => {
               <div className="relative" ref={menuRef}>
                 <button
                   onClick={() => setMenuOpen(!menuOpen)}
-                  className="flex items-center gap-2 border rounded-full px-3 py-2 hover:shadow-md bg-white"
+                  className="flex items-center gap-2 border rounded-full px-3 py-2 bg-white"
                 >
                   <FaBars />
                   <FaUserCircle size={22} />
                 </button>
 
                 {menuOpen && (
-                  <div className="absolute right-0 mt-3 w-56 bg-white rounded-xl shadow-lg overflow-hidden text-sm">
+                  <div className="absolute right-0 mt-3 w-56 bg-white rounded-xl shadow-lg text-sm">
                     {!user ? (
                       <>
                         <button
-                          onClick={() => navigate("/login")}
+                          onClick={() => {
+                            setAuthType("login");
+                            setMenuOpen(false);
+                          }}
                           className="w-full px-4 py-3 hover:bg-gray-100"
                         >
                           Log in
                         </button>
                         <button
-                          onClick={() => navigate("/register")}
+                          onClick={() => {
+                            setAuthType("register");
+                            setMenuOpen(false);
+                          }}
                           className="w-full px-4 py-3 hover:bg-gray-100"
                         >
                           Sign up
@@ -165,17 +155,6 @@ const Navbar = () => {
                           My bookings
                         </Link>
 
-                        {/* HOST ONLY */}
-                        {user.role === "host" && (
-                          <Link
-                            to="/host/create-hotel"
-                            className="block px-4 py-3 hover:bg-gray-100"
-                          >
-                            Create Hotel
-                          </Link>
-                        )}
-
-                        {/* DASHBOARD */}
                         {(user.role === "host" || user.role === "admin") && (
                           <Link
                             to={user.role === "admin" ? "/admin" : "/host"}
@@ -187,7 +166,7 @@ const Navbar = () => {
 
                         <button
                           onClick={handleLogout}
-                          className="w-full px-4 py-3 hover:bg-gray-100 text-red-500"
+                          className="w-full px-4 py-3 text-red-500 hover:bg-gray-100"
                         >
                           Logout
                         </button>
@@ -199,26 +178,26 @@ const Navbar = () => {
             </div>
           </div>
 
-          {/* SEARCH BELOW */}
-{!scrolled && !isSearchPage && !hideSearchBar && (
-  <div className="pb-4 hidden md:block">
-    <SearchBar />
-  </div>
-)}
-
+          {!scrolled && !isSearchPage && !hideSearchBar && (
+            <div className="pb-4 hidden md:block">
+              <SearchBar />
+            </div>
+          )}
         </div>
       </nav>
 
-      {/* AUTH MODAL */}
-      <Modal isOpen={!!authType} onClose={() => navigate("/")}>
+      {/* AUTH MODAL (STATE-ONLY, NO URL) */}
+      <Modal isOpen={!!authType} onClose={() => setAuthType(null)}>
         {authType === "login" && (
           <LoginModal
-            closeModal={() => navigate("/")}
-            switchToRegister={() => navigate("/register")}
+            closeModal={() => setAuthType(null)}
+            switchToRegister={() => setAuthType("register")}
           />
         )}
         {authType === "register" && (
-          <RegisterModal switchToLogin={() => navigate("/login")} />
+          <RegisterModal 
+          closeModal={() => setAuthType(null)}
+          switchToLogin={() => setAuthType("login")} />
         )}
       </Modal>
     </>
