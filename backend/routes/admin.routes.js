@@ -9,6 +9,8 @@ import {
   approveHotel,
   blockHotel,
   deleteHotel,
+  getHotelsByHost,
+  getAllBookings,
 } from "../controllers/admin.controller.js";
 import { protect } from "../middlewares/auth.middleware.js";
 import { authorizeRoles } from "../middlewares/role.middleware.js";
@@ -64,6 +66,15 @@ router.delete(
 /* HOTELS */
 router.get("/hotels", protect, authorizeRoles("admin"), getAllHotels);
 
+/* ================= HOST HOTELS ================= */
+router.get(
+  "/hosts/:hostId/hotels",
+  protect,
+  authorizeRoles("admin"),
+  validateObjectId("hostId"),
+  getHotelsByHost
+);
+
 router.put(
   "/hotels/:id/approve",
   protect,
@@ -88,5 +99,12 @@ router.delete(
   deleteHotel
 );
 
+/* ================= BOOKINGS ================= */
+router.get(
+  "/bookings",
+  protect,
+  authorizeRoles("admin"),
+  getAllBookings
+);
 
 export default router;

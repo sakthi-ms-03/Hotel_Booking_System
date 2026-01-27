@@ -1,10 +1,5 @@
 import api from "./api";
 
-/**
- * HOST ROOM SERVICES
- * JWT auto-attached
- */
-
 /* Get all rooms of logged-in host (ONE hotel) */
 const getHostRooms = async () => {
   const res = await api.get("/host/rooms");

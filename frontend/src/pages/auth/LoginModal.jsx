@@ -37,18 +37,21 @@ const LoginModal = ({ switchToRegister, closeModal }) => {
     try {
       const res = await loginUser(form);
 
-      // 🔐 Save token + user correctly
-      login(res.data);
+      const { user, token } = res.data;
+
+      // ✅ CORRECT AUTH STORAGE
+      login({
+        user,
+        token,
+      });
 
       toast.success("Login successful");
 
-      const role = res.data.user.role;
-
-      // ✅ ROLE-BASED REDIRECT (UNCHANGED)
-      if (role === "host") {
-        navigate("/host", { replace: true });
-      } else if (role === "admin") {
+      // ✅ ROLE-BASED REDIRECT
+      if (user.role === "admin") {
         navigate("/admin", { replace: true });
+      } else if (user.role === "host") {
+        navigate("/host", { replace: true });
       } else {
         navigate("/", { replace: true });
       }
@@ -126,7 +129,11 @@ const LoginModal = ({ switchToRegister, closeModal }) => {
           type="submit"
           disabled={loading}
           className={`w-full py-2 rounded-xl text-white transition
-            ${loading ? "bg-orange-300 cursor-not-allowed" : "bg-orange-500 hover:bg-orange-600"}
+            ${
+              loading
+                ? "bg-orange-300 cursor-not-allowed"
+                : "bg-orange-500 hover:bg-orange-600"
+            }
           `}
         >
           {loading ? "Logging in..." : "Login"}

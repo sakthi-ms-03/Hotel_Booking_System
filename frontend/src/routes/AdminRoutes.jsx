@@ -1,5 +1,6 @@
 import { useRoutes } from "react-router-dom";
-import AdminDashboardRoutes from "@/dashboards/admin/AdminDashboard.routes";
+import AdminLayout from "@/admin/layout/AdminLayout";
+import AdminDashboardRoutes from "@/admin/routes/AdminDashboard.routes";
 import ProtectedRoute from "./ProtectedRoute";
 import Unauthorized from "@/pages/unauthorized/Unauthorized";
 import { ROLES } from "@/utils/roles";
@@ -7,10 +8,10 @@ import { ROLES } from "@/utils/roles";
 const AdminRoutes = () => {
   return useRoutes([
     {
-      path: AdminDashboardRoutes.path,
+      path: "/admin",
       element: (
         <ProtectedRoute allowedRoles={[ROLES.ADMIN]}>
-          {AdminDashboardRoutes.element}
+          <AdminLayout />
         </ProtectedRoute>
       ),
       children: AdminDashboardRoutes.children,
